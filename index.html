@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rambodwnldr — Free Video Downloader</title>
+<meta name="description" content="rambodwnldr — paste a video link, pick a quality, download. Self-hosted and free.">
+<style>
+  :root{
+    --bg:#0d0d10; --panel:#17171c; --panel2:#1f1f26; --line:#2a2a33;
+    --text:#f2f2f5; --muted:#9a9aa5; --red:#e62117; --red2:#ff3b30; --green:#2ecc71;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+  a{color:inherit}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(13,13,16,.92);backdrop-filter:blur(6px);z-index:5}
+  .logo{font-size:24px;font-weight:900;letter-spacing:.5px}
+  .logo span{color:var(--red2)}
+  .logo small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase}
+  nav{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+  nav a{text-decoration:none}
+  nav a:hover{color:var(--text)}
+  main{max-width:860px;margin:0 auto;padding:44px 18px 60px}
+  h1{font-size:clamp(28px,5vw,44px);font-weight:900;text-align:center;line-height:1.15}
+  h1 .hl{color:var(--red2)}
+  .sub{text-align:center;color:var(--muted);margin:12px auto 30px;max-width:560px;font-size:16px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .row{display:flex;gap:10px}
+  input[type=text]{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:15px 16px;font-size:16px;outline:none;min-width:0}
+  input[type=text]:focus{border-color:var(--red)}
+  .paste{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:0 16px;font-size:14px;cursor:pointer}
+  .go{background:linear-gradient(180deg,var(--red2),var(--red));border:none;color:#fff;font-weight:800;font-size:17px;border-radius:12px;padding:15px 26px;cursor:pointer;width:100%;margin-top:14px;letter-spacing:.3px}
+  .go:disabled{opacity:.55;cursor:wait}
+  .hint{text-align:center;color:var(--muted);font-size:13px;margin-top:12px}
+  .err{display:none;background:#3a1414;border:1px solid #6e2020;color:#ffb4ae;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;word-break:break-word}
+  .result{display:none;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .rhead{display:flex;gap:16px;align-items:flex-start}
+  .rhead img{width:168px;max-width:40vw;border-radius:10px;display:block;background:#000}
+  .rtitle{font-weight:800;font-size:17px;line-height:1.35}
+  .rmeta{color:var(--muted);font-size:13px;margin-top:6px}
+  table{width:100%;border-collapse:collapse;margin-top:18px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:14px}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .dl{display:inline-block;background:var(--green);color:#04150a;font-weight:800;text-decoration:none;padding:8px 16px;border-radius:9px;font-size:14px}
+  .dl:hover{filter:brightness(1.08)}
+  section{margin-top:44px}
+  h2{font-size:21px;font-weight:800;margin-bottom:12px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .step b{display:block;font-size:15px;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:14px;line-height:1.5}
+  .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:10px}
+  footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted);font-size:13px}
+  @media (max-width:560px){ .row{flex-direction:column} .paste{padding:12px} .rhead{flex-direction:column} .rhead img{width:100%;max-width:100%} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">rambo<span>dwnldr</span><small>Free Video Downloader</small></div>
+  <nav><a href="#how">How it works</a><a href="#formats">Formats</a></nav>
+</header>
+
+<main>
+  <h1>Download videos in <span class="hl">one click</span></h1>
+  <p class="sub">Paste a link from YouTube and 1000+ other sites, pick your quality, and the file downloads straight from this server. No ads, no redirects, no nonsense.</p>
+
+  <div class="box">
+    <div class="row">
+      <input type="text" id="url" placeholder="Paste your video link here…" autocomplete="off" spellcheck="false">
+      <button class="paste" id="pasteBtn" type="button">Paste</button>
+    </div>
+    <button class="go" id="goBtn" type="button">Download</button>
+    <div class="err" id="err"></div>
+    <p class="hint">Supports YouTube (videos, Shorts, Music, Live), Instagram, X, TikTok and many more.</p>
+  </div>
+
+  <div class="result" id="result">
+    <div class="rhead">
+      <img id="thumb" alt="">
+      <div>
+        <div class="rtitle" id="rtitle"></div>
+        <div class="rmeta" id="rmeta"></div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Quality</th><th>Format</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><b>Copy the link</b><p>Open the video you want and copy its URL from the address bar or the Share button.</p></div>
+      <div class="step"><span class="num">2</span><b>Paste it here</b><p>Drop the link into the box above and hit Download. rambodwnldr fetches the available qualities.</p></div>
+      <div class="step"><span class="num">3</span><b>Pick &amp; save</b><p>Choose MP4 up to 4K or MP3 audio and the file downloads directly to your device.</p></div>
+    </div>
+  </section>
+
+  <section id="formats">
+    <h2>Formats</h2>
+    <div class="step">
+      <p style="color:var(--muted);font-size:14px;line-height:1.6">Video: MP4 in 144p, 240p, 360p, 480p, 720p, 1080p, 1440p and 2160p (4K) when the source offers them. Audio: MP3 at 320 kbps or 128 kbps. Only download content you own or have permission to save.</p>
+    </div>
+  </section>
+</main>
+
+<footer>rambodwnldr — self-hosted · For personal use only</footer>
+
+<script>
+  // ===== SETUP: your backend address =====
+  // Leave "" if the page and the backend are on the SAME server.
+  // Split hosting (page on InfinityFree, backend on a VPS): set your backend
+  // address here, e.g. "https://api.yourdomain.com" — no trailing slash.
+  // Note: if this page is opened over HTTPS, the backend must be HTTPS too.
+  const API = "";
+
+  const $ = id => document.getElementById(id);
+  const urlIn = $('url'), goBtn = $('goBtn'), err = $('err'),
+        result = $('result'), rows = $('rows');
+
+  $('pasteBtn').addEventListener('click', async () => {
+    try { urlIn.value = await navigator.clipboard.readText(); urlIn.focus(); }
+    catch(e){ urlIn.focus(); }
+  });
+  urlIn.addEventListener('keydown', e => { if (e.key === 'Enter') goBtn.click(); });
+
+  function showErr(msg){ err.textContent = msg; err.style.display = 'block'; }
+  function hideErr(){ err.style.display = 'none'; }
+  function fmtDur(s){ if(s === null || s === undefined) return ''; s = Math.round(s);
+    const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+    return (h? h+':' : '') + String(m).padStart(h?2:1,'0') + ':' + String(x).padStart(2,'0'); }
+
+  goBtn.addEventListener('click', async () => {
+    const url = urlIn.value.trim();
+    hideErr(); result.style.display = 'none';
+    if (!url){ showErr('Paste a video link first.'); return; }
+    goBtn.disabled = true; goBtn.textContent = 'Fetching…';
+    try {
+      const r = await fetch(API + '/api/info', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({url})
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'Something went wrong.');
+      $('thumb').src = data.thumbnail || '';
+      $('rtitle').textContent = data.title || 'Video';
+      $('rmeta').textContent = fmtDur(data.duration);
+      rows.innerHTML = '';
+      for (const f of data.formats){
+        const tr = document.createElement('tr');
+        const dl = API + '/api/download?url=' + encodeURIComponent(url) + '&fid=' + encodeURIComponent(f.id);
+        tr.innerHTML = '<td><b></b></td><td></td><td style="text-align:right"><a class="dl" href="">Download</a></td>';
+        tr.children[0].firstChild.textContent = f.label;
+        tr.children[1].textContent = (f.ext || '').toUpperCase() + (f.note ? ' · ' + f.note : '');
+        tr.querySelector('.dl').href = dl;
+        rows.appendChild(tr);
+      }
+      result.style.display = 'block';
+      result.scrollIntoView({behavior:'smooth', block:'start'});
+    } catch(e){
+      showErr(e.message || 'Network error.');
+    } finally {
+      goBtn.disabled = false; goBtn.textContent = 'Download';
+    }
+  });
+</script>
+</body>
+</html>
